@@ -30,8 +30,8 @@ jobs:
         run: |
           git remote add upstream https://github.com/yt-dlp/ejs.git 2>/dev/null \
             || git remote set-url upstream https://github.com/yt-dlp/ejs.git
-          git fetch upstream master
-          git fetch origin master
+          git fetch upstream main
+          git fetch origin main
 
       - name: Selective cherry-pick
         id: cherry
@@ -41,15 +41,15 @@ jobs:
           set -euo pipefail
 
           SYNC_POINT_FILE=".github/upstream-sync-point"
-          UPSTREAM_TIP=$(git rev-parse upstream/master)
+          UPSTREAM_TIP=$(git rev-parse upstream/main)
 
           if [ -f "$SYNC_POINT_FILE" ]; then
             LAST_SYNCED=$(cat "$SYNC_POINT_FILE" | tr -d '[:space:]')
             echo "Last sync point: $LAST_SYNCED"
-            mapfile -t NEW_COMMITS < <(git rev-list --reverse "${LAST_SYNCED}..upstream/master")
+            mapfile -t NEW_COMMITS < <(git rev-list --reverse "${LAST_SYNCED}..upstream/main")
           else
             echo "No previous sync point found – examining all commits not in HEAD"
-            mapfile -t NEW_COMMITS < <(git rev-list --reverse HEAD..upstream/master)
+            mapfile -t NEW_COMMITS < <(git rev-list --reverse HEAD..upstream/main)
           fi
 
           if [ ${#NEW_COMMITS[@]} -eq 0 ]; then
@@ -191,4 +191,4 @@ jobs:
       - name: Push if changes were applied
         if: steps.cherry.outputs.applied == 'true'
         run: |
-          git push origin HEAD:master
+          git push origin HEAD:main
